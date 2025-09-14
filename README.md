@@ -134,6 +134,309 @@ python hello.py
 
 ---
 
+
+# 🐛 Exercices de Débogage Python avec VS Code
+
+## 🎯 Objectif
+Apprendre à utiliser le débogueur de VS Code avec des exercices pratiques simples.
+
+---
+
+## 📋 Préparation
+
+1. **Ouvrez VS Code** et créez un nouveau dossier `exercices_debug`
+2. **Assurez-vous** que l'extension Python est installée
+3. **Créez** les fichiers d'exercices ci-dessous
+
+---
+
+## 🔧 Exercice 1 : Premiers Pas avec le Débogueur
+
+### Code à déboguer
+```python
+# exercice1.py
+def calculer_moyenne(notes):
+    total = 0
+    for note in notes:
+        total += note
+    moyenne = total / len(notes)
+    return moyenne
+
+# Test
+notes_eleve = [15, 12, 18, 14, 16]
+resultat = calculer_moyenne(notes_eleve)
+print(f"La moyenne est : {resultat}")
+```
+
+### 🎯 Mission
+1. **Placez un point d'arrêt** sur la ligne `total = 0`
+2. **Lancez le débogage** (F5)
+3. **Observez** les variables dans le panneau "Variables"
+4. **Avancez** ligne par ligne (F10) et regardez comment `total` évolue
+
+### ✅ Correction / Points d'observation
+- **Point d'arrêt** : Le programme s'arrête avant l'exécution de la ligne
+- **Variables** : Vous voyez `notes` avec la liste complète
+- **Évolution** : `total` passe de 0 à 15, 27, 45, 59, puis 75
+- **Résultat** : La moyenne calculée est 15.0
+
+---
+
+## 🔧 Exercice 2 : Débogage d'une Fonction avec Bug
+
+### Code à déboguer
+```python
+# exercice2.py
+def calculer_factorielle(n):
+    if n == 0:
+        return 1
+    resultat = 1
+    for i in range(n):  # BUG ICI !
+        resultat = resultat * i
+    return resultat
+
+# Tests
+print(f"Factorielle de 5 : {calculer_factorielle(5)}")
+print(f"Factorielle de 0 : {calculer_factorielle(0)}")
+print(f"Factorielle de 3 : {calculer_factorielle(3)}")
+```
+
+### 🎯 Mission
+1. **Exécutez** le programme normalement d'abord
+2. **Constatez** que les résultats sont incorrects (0 au lieu de 120 pour 5!)
+3. **Placez un point d'arrêt** dans la boucle `for`
+4. **Déboguez** et observez les valeurs de `i` et `resultat`
+5. **Identifiez et corrigez** le bug
+
+### ✅ Correction
+**Problème identifié** : `range(n)` va de 0 à n-1, et multiplier par 0 donne 0
+
+**Code corrigé** :
+```python
+def calculer_factorielle(n):
+    if n == 0:
+        return 1
+    resultat = 1
+    for i in range(1, n + 1):  # Correction : commencer à 1
+        resultat = resultat * i
+    return resultat
+```
+
+**Observation pendant le débogage** :
+- `i` commence à 0 → `resultat` devient 0
+- Solution : `range(1, n + 1)` pour aller de 1 à n
+
+---
+
+## 🔧 Exercice 3 : Débogage avec Conditions
+
+### Code à déboguer
+```python
+# exercice3.py
+def trouver_plus_grand(liste_nombres):
+    plus_grand = liste_nombres[0]
+    position = 0
+    
+    for i in range(len(liste_nombres)):
+        if liste_nombres[i] > plus_grand:
+            plus_grand = liste_nombres[i]
+            position = i
+    
+    return plus_grand, position
+
+# Tests
+nombres = [3, 7, 2, 9, 1, 8, 5]
+valeur, pos = trouver_plus_grand(nombres)
+print(f"Plus grand nombre : {valeur} à la position {pos}")
+
+# Test avec liste vide (va planter !)
+# liste_vide = []
+# trouver_plus_grand(liste_vide)
+```
+
+### 🎯 Mission
+1. **Déboguez** le fonctionnement normal avec la liste `nombres`
+2. **Placez un point d'arrêt conditionnel** : 
+   - Clic droit sur le point d'arrêt → "Modifier le point d'arrêt"
+   - Condition : `liste_nombres[i] > plus_grand`
+3. **Observez** seulement quand un nouveau maximum est trouvé
+4. **Testez** avec la liste vide (décommentez la ligne)
+
+### ✅ Correction / Points d'observation
+
+**Fonctionnement normal** :
+- Position 0 : `plus_grand = 3`
+- Position 1 : `7 > 3` → `plus_grand = 7, position = 1`
+- Position 3 : `9 > 7` → `plus_grand = 9, position = 3`
+- etc.
+
+**Protection contre liste vide** :
+```python
+def trouver_plus_grand(liste_nombres):
+    if not liste_nombres:  # Vérification ajoutée
+        return None, -1
+    
+    plus_grand = liste_nombres[0]
+    position = 0
+    
+    for i in range(len(liste_nombres)):
+        if liste_nombres[i] > plus_grand:
+            plus_grand = liste_nombres[i]
+            position = i
+    
+    return plus_grand, position
+```
+
+---
+
+## 🔧 Exercice 4 : Débogage d'une Fonction Récursive
+
+### Code à déboguer
+```python
+# exercice4.py
+def fibonacci(n):
+    print(f"Calcul fibonacci({n})")  # Pour suivre les appels
+    
+    if n <= 1:
+        return n
+    else:
+        return fibonacci(n-1) + fibonacci(n-2)
+
+# Test
+resultat = fibonacci(5)
+print(f"Fibonacci(5) = {resultat}")
+```
+
+### 🎯 Mission
+1. **Placez un point d'arrêt** sur la ligne `if n <= 1:`
+2. **Déboguez** et observez la **pile d'appels** (Call Stack)
+3. **Suivez** comment les appels récursifs s'empilent
+4. **Observez** les valeurs de retour qui remontent
+
+### ✅ Correction / Points d'observation
+
+**Pile d'appels observée** :
+```
+fibonacci(5)
+├── fibonacci(4)
+│   ├── fibonacci(3)
+│   │   ├── fibonacci(2)
+│   │   │   ├── fibonacci(1) → retourne 1
+│   │   │   └── fibonacci(0) → retourne 0
+│   │   └── fibonacci(1) → retourne 1
+│   └── fibonacci(2)
+│       ├── fibonacci(1) → retourne 1
+│       └── fibonacci(0) → retourne 0
+└── fibonacci(3) (déjà calculé ci-dessus)
+```
+
+**Observations importantes** :
+- La pile d'appels montre tous les appels en cours
+- Les variables locales `n` sont différentes pour chaque appel
+- Les valeurs remontent de la pile vers le résultat final
+
+---
+
+## 🔧 Exercice 5 : Débogage d'une Classe Simple
+
+### Code à déboguer
+```python
+# exercice5.py
+class CompteBancaire:
+    def __init__(self, solde_initial):
+        self.solde = solde_initial
+        self.historique = []
+    
+    def deposer(self, montant):
+        self.solde += montant
+        self.historique.append(f"Dépôt: +{montant}")
+    
+    def retirer(self, montant):
+        if montant <= self.solde:
+            self.solde -= montant
+            self.historique.append(f"Retrait: -{montant}")
+            return True
+        else:
+            print("Solde insuffisant !")
+            return False
+    
+    def afficher_solde(self):
+        print(f"Solde actuel : {self.solde}€")
+
+# Test
+compte = CompteBancaire(100)
+compte.deposer(50)
+compte.retirer(30)
+compte.retirer(200)  # Devrait échouer
+compte.afficher_solde()
+```
+
+### 🎯 Mission
+1. **Placez des points d'arrêt** dans les méthodes `deposer` et `retirer`
+2. **Déboguez** et observez l'objet `self` dans les variables
+3. **Suivez** l'évolution de `self.solde` et `self.historique`
+4. **Observez** le comportement lors du retrait impossible
+
+### ✅ Correction / Points d'observation
+
+**Évolution de l'objet** :
+- Début : `self.solde = 100`, `self.historique = []`
+- Après dépôt : `self.solde = 150`, `self.historique = ["Dépôt: +50"]`
+- Après retrait : `self.solde = 120`, `self.historique = ["Dépôt: +50", "Retrait: -30"]`
+- Retrait impossible : `self.solde` reste 120, pas d'ajout à l'historique
+
+**Amélioration possible** :
+```python
+def retirer(self, montant):
+    if montant <= self.solde:
+        self.solde -= montant
+        self.historique.append(f"Retrait: -{montant}")
+        return True
+    else:
+        self.historique.append(f"Tentative retrait échouée: -{montant}")  # Ajout
+        print("Solde insuffisant !")
+        return False
+```
+
+---
+
+## 🎓 Techniques de Débogage Apprises
+
+### 1. Points d'arrêt basiques
+- **Clic** dans la marge gauche
+- **F9** pour basculer un point d'arrêt
+
+### 2. Points d'arrêt conditionnels
+- **Clic droit** → "Modifier le point d'arrêt"
+- **Condition** : `variable > valeur`
+
+### 3. Navigation dans le débogueur
+- **F10** : Ligne suivante (step over)
+- **F11** : Entrer dans une fonction (step into)
+- **Shift+F11** : Sortir de la fonction (step out)
+- **F5** : Continuer
+
+### 4. Observations importantes
+- **Variables** : Panneau de gauche
+- **Pile d'appels** : Voir la séquence d'appels
+- **Console de débogage** : Tester du code en cours d'exécution
+
+---
+
+## 💡 Conseils pour Bien Déboguer
+
+1. **Commencez simple** : Un point d'arrêt au début
+2. **Observez les données** : Vérifiez les valeurs des variables
+3. **Suivez le flux** : Ligne par ligne pour comprendre
+4. **Testez vos hypothèses** : Utilisez la console de débogage
+5. **Points d'arrêt stratégiques** : Placez-les avant les problèmes suspectés
+
+---
+
+**🎉 Félicitations ! Vous maîtrisez maintenant les bases du débogage avec VS Code !**
+
+*Le débogage est une compétence essentielle - plus vous pratiquez, plus vous devenez efficace pour identifier et résoudre les problèmes.*
+
 ## 📦 Étape 7 : Gestion des Packages avec pip
 
 ### Installation de packages
